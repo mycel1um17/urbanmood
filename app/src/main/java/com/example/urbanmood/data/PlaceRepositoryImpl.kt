@@ -1,0 +1,49 @@
+package com.example.urbanmood.data
+
+import com.example.urbanmood.data.local.PlaceDao
+import com.example.urbanmood.data.remote.PlaceApi
+import com.example.urbanmood.domain.model.Mood
+import com.example.urbanmood.domain.model.Place
+import com.example.urbanmood.domain.repository.PlaceRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+class PlaceRepositoryImpl @Inject constructor(
+    private val placeApi: PlaceApi,
+    private val placeDao: PlaceDao,
+) : PlaceRepository {
+    override suspend fun searchPlaces(query: String): Result<List<Place>> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                placeApi.searchPlaces(query).map { it.toDomain() }
+            }
+        }
+    }
+
+    override fun observeSavedPlaces(): Flow<List<Place>> {
+        return placeDao.observePlaces().map { places -> places.map { it.toDomain() } }
+    }
+
+    override fun observeFavoritePlaces(): Flow<List<Place>> {
+        return placeDao.observeFavorites().map { places -> places.map { it.toDomain() } }
+    }
+
+    override suspend fun savePlace(place: Place) {
+        placeDao.upsertPlace(place.toEntity())
+    }
+
+    override suspend fun deletePlace(placeId: String) {
+        placeDao.deletePlace(placeId)
+    }
+
+    override suspend fun updateMood(placeId: String, mood: Mood) {
+        placeDao.updateMood(placeId, mood)
+    }
+
+    override suspend fun markVisited(placeId: String, visited: Boolean) {
+        placeDao.markVisited(placeId, visited)
+    }
+}
