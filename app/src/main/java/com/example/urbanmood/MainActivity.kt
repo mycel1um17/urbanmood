@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -238,12 +240,8 @@ private fun SearchContent(
                 items(uiState.searchResults, key = { it.id }) { place ->
                     PlaceCard(
                         place = place,
+                        isSelected = uiState.selectedPlace?.id == place.id,
                         onClick = { onPlaceSelected(place) },
-                    )
-                }
-                item {
-                    PlaceDetails(
-                        place = uiState.selectedPlace,
                         onSaveSelected = onSaveSelected,
                     )
                 }
@@ -282,7 +280,9 @@ private fun SearchPanel(
         items(uiState.searchResults, key = { it.id }) { place ->
             PlaceCard(
                 place = place,
+                isSelected = uiState.selectedPlace?.id == place.id,
                 onClick = { onPlaceSelected(place) },
+                onSaveSelected = null,
             )
         }
     }
@@ -371,7 +371,9 @@ private fun SavedContent(
 @Composable
 private fun PlaceCard(
     place: Place,
+    isSelected: Boolean,
     onClick: () -> Unit,
+    onSaveSelected: (() -> Unit)?,
 ) {
     Card(
         modifier = Modifier
@@ -393,6 +395,12 @@ private fun PlaceCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (isSelected && onSaveSelected != null) {
+                PlaceInlineDetails(
+                    place = place,
+                    onSaveSelected = onSaveSelected,
+                )
+            }
         }
     }
 }
@@ -430,6 +438,40 @@ private fun SavedPlaceCard(
 }
 
 @Composable
+private fun PlaceInlineDetails(
+    place: Place,
+    onSaveSelected: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = place.address,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            text = "Mood idea: ${Mood.entries.joinToString { it.label }}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = "Coordinates: ${place.latitude}, ${place.longitude}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(
+            onClick = onSaveSelected,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Save to my places")
+        }
+    }
+}
+
+@Composable
 private fun PlaceDetails(
     place: Place?,
     onSaveSelected: () -> Unit,
@@ -440,7 +482,9 @@ private fun PlaceDetails(
         return
     }
     Column(
-        modifier = modifier.padding(20.dp),
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(place.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
