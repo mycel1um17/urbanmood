@@ -18,7 +18,12 @@ class PlaceRepositoryImpl @Inject constructor(
     override suspend fun searchPlaces(query: String): Result<List<Place>> {
         return withContext(Dispatchers.IO) {
             runCatching {
-                placeApi.searchPlaces(query).map { it.toDomain() }
+                buildSearchQueries(query)
+                    .flatMap { searchQuery ->
+                        placeApi.searchPlaces(searchQuery).map { it.toDomain() }
+                    }
+                    .distinctBy { it.id }
+                    .sortedWith(compareBy<Place> { it.name }.thenBy { it.address })
             }
         }
     }
@@ -45,5 +50,32 @@ class PlaceRepositoryImpl @Inject constructor(
 
     override suspend fun markVisited(placeId: String, visited: Boolean) {
         placeDao.markVisited(placeId, visited)
+    }
+
+    private fun buildSearchQueries(query: String): List<String> {
+        val preparedQuery = query.trim()
+        if (!preparedQuery.containsParkRequest()) {
+            return listOf(preparedQuery)
+        }
+
+        val city = preparedQuery
+            .replace(Regex("\\bparks?\\b", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("\\bпарк[аиов]?\\b", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .ifBlank { preparedQuery }
+
+        return listOf(
+            "park in $city",
+            "parks $city",
+            "парк $city",
+            "сквер $city",
+            "сад $city",
+            preparedQuery,
+        ).distinct()
+    }
+
+    private fun String.containsParkRequest(): Boolean {
+        return contains("park", ignoreCase = true) || contains("парк", ignoreCase = true)
     }
 }

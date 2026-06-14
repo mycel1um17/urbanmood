@@ -224,10 +224,16 @@ private fun SearchContent(
                     SearchHeader(
                         query = uiState.query,
                         isLoading = uiState.isLoading,
+                        resultCount = uiState.searchResults.size,
                         errorMessage = uiState.errorMessage,
                         onQueryChange = onQueryChange,
                         onSearch = onSearch,
                     )
+                }
+                if (!uiState.isLoading && uiState.searchResults.isEmpty()) {
+                    item {
+                        InlineMessage("Search for parks, cafes, museums or viewpoints.")
+                    }
                 }
                 items(uiState.searchResults, key = { it.id }) { place ->
                     PlaceCard(
@@ -262,10 +268,16 @@ private fun SearchPanel(
             SearchHeader(
                 query = uiState.query,
                 isLoading = uiState.isLoading,
+                resultCount = uiState.searchResults.size,
                 errorMessage = uiState.errorMessage,
                 onQueryChange = onQueryChange,
                 onSearch = onSearch,
             )
+        }
+        if (!uiState.isLoading && uiState.searchResults.isEmpty()) {
+            item {
+                InlineMessage("Search for parks, cafes, museums or viewpoints.")
+            }
         }
         items(uiState.searchResults, key = { it.id }) { place ->
             PlaceCard(
@@ -280,6 +292,7 @@ private fun SearchPanel(
 private fun SearchHeader(
     query: String,
     isLoading: Boolean,
+    resultCount: Int,
     errorMessage: String?,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
@@ -299,6 +312,13 @@ private fun SearchHeader(
         ) {
             Text(if (isLoading) "Searching..." else "Search places")
         }
+        if (!isLoading && resultCount > 0) {
+            Text(
+                text = "$resultCount places found",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (errorMessage != null) {
             Text(
                 text = errorMessage,
@@ -306,6 +326,18 @@ private fun SearchHeader(
             )
         }
     }
+}
+
+@Composable
+private fun InlineMessage(message: String) {
+    Text(
+        text = message,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
