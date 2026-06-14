@@ -8,6 +8,6 @@ class SavePlaceUseCase @Inject constructor(
     private val repository: PlaceRepository,
 ) {
     suspend operator fun invoke(place: Place) {
-        repository.savePlace(place.copy(isFavorite = true))
+        repository.savePlace(place.copy(isFavorite = false))
     }
 }

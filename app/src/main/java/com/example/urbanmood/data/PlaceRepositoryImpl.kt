@@ -52,6 +52,10 @@ class PlaceRepositoryImpl @Inject constructor(
         placeDao.markVisited(placeId, visited)
     }
 
+    override suspend fun setFavorite(placeId: String, favorite: Boolean) {
+        placeDao.setFavorite(placeId, favorite)
+    }
+
     private fun buildSearchQueries(query: String): List<String> {
         val preparedQuery = query.trim()
         if (!preparedQuery.containsParkRequest()) {

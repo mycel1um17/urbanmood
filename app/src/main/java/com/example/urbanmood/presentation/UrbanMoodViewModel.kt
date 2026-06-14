@@ -11,6 +11,7 @@ import com.example.urbanmood.domain.usecase.ObserveFavoritePlacesUseCase
 import com.example.urbanmood.domain.usecase.ObserveSavedPlacesUseCase
 import com.example.urbanmood.domain.usecase.SavePlaceUseCase
 import com.example.urbanmood.domain.usecase.SearchPlacesUseCase
+import com.example.urbanmood.domain.usecase.SetPlaceFavoriteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -24,6 +25,7 @@ class UrbanMoodViewModel @Inject constructor(
     private val savePlaceUseCase: SavePlaceUseCase,
     private val deletePlaceUseCase: DeletePlaceUseCase,
     private val markPlaceVisitedUseCase: MarkPlaceVisitedUseCase,
+    private val setPlaceFavoriteUseCase: SetPlaceFavoriteUseCase,
 ) : ViewModel() {
     private val _uiState = MutableLiveData(UrbanMoodUiState())
     val uiState: LiveData<UrbanMoodUiState> = _uiState
@@ -81,6 +83,12 @@ class UrbanMoodViewModel @Inject constructor(
     fun setVisited(place: Place, visited: Boolean) {
         viewModelScope.launch {
             markPlaceVisitedUseCase(place.id, visited)
+        }
+    }
+
+    fun setFavorite(place: Place, favorite: Boolean) {
+        viewModelScope.launch {
+            setPlaceFavoriteUseCase(place.id, favorite)
         }
     }
 

@@ -26,4 +26,7 @@ interface PlaceDao {
 
     @Query("UPDATE places SET isVisited = :visited WHERE id = :placeId")
     suspend fun markVisited(placeId: String, visited: Boolean)
+
+    @Query("UPDATE places SET isFavorite = :favorite WHERE id = :placeId")
+    suspend fun setFavorite(placeId: String, favorite: Boolean)
 }

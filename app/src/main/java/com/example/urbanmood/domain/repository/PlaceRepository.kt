@@ -18,4 +18,6 @@ interface PlaceRepository {
     suspend fun updateMood(placeId: String, mood: Mood)
 
     suspend fun markVisited(placeId: String, visited: Boolean)
+
+    suspend fun setFavorite(placeId: String, favorite: Boolean)
 }

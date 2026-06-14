@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                     onSaveSelected = viewModel::saveSelectedPlace,
                     onDeletePlace = viewModel::deletePlace,
                     onVisitedChange = viewModel::setVisited,
+                    onFavoriteChange = viewModel::setFavorite,
                 )
             }
         }
@@ -103,6 +104,7 @@ private fun UrbanMoodApp(
     onSaveSelected: () -> Unit,
     onDeletePlace: (Place) -> Unit,
     onVisitedChange: (Place, Boolean) -> Unit,
+    onFavoriteChange: (Place, Boolean) -> Unit,
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -165,6 +167,7 @@ private fun UrbanMoodApp(
                         onPlaceSelected = onPlaceSelected,
                         onDeletePlace = onDeletePlace,
                         onVisitedChange = onVisitedChange,
+                        onFavoriteChange = onFavoriteChange,
                     )
 
                     UrbanMoodSection.Favorites -> SavedContent(
@@ -172,6 +175,7 @@ private fun UrbanMoodApp(
                         onPlaceSelected = onPlaceSelected,
                         onDeletePlace = onDeletePlace,
                         onVisitedChange = onVisitedChange,
+                        onFavoriteChange = onFavoriteChange,
                     )
 
                     UrbanMoodSection.About -> AboutContent()
@@ -346,6 +350,7 @@ private fun SavedContent(
     onPlaceSelected: (Place) -> Unit,
     onDeletePlace: (Place) -> Unit,
     onVisitedChange: (Place, Boolean) -> Unit,
+    onFavoriteChange: (Place, Boolean) -> Unit,
 ) {
     if (places.isEmpty()) {
         EmptyMessage("No saved places yet")
@@ -363,6 +368,7 @@ private fun SavedContent(
                 onClick = { onPlaceSelected(place) },
                 onDelete = { onDeletePlace(place) },
                 onVisitedChange = { onVisitedChange(place, it) },
+                onFavoriteChange = { onFavoriteChange(place, it) },
             )
         }
     }
@@ -411,6 +417,7 @@ private fun SavedPlaceCard(
     onClick: () -> Unit,
     onDelete: () -> Unit,
     onVisitedChange: (Boolean) -> Unit,
+    onFavoriteChange: (Boolean) -> Unit,
 ) {
     Card(
         shape = RoundedCornerShape(8.dp),
@@ -426,6 +433,9 @@ private fun SavedPlaceCard(
             Text(place.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text("Mood: ${place.mood.label}", style = MaterialTheme.typography.bodyMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { onFavoriteChange(!place.isFavorite) }) {
+                    Text(if (place.isFavorite) "★" else "☆")
+                }
                 Checkbox(checked = place.isVisited, onCheckedChange = onVisitedChange)
                 Text("Visited")
                 Spacer(modifier = Modifier.weight(1f))
@@ -552,6 +562,7 @@ private fun UrbanMoodPreview() {
             onSaveSelected = {},
             onDeletePlace = {},
             onVisitedChange = { _, _ -> },
+            onFavoriteChange = { _, _ -> },
         )
     }
 }
